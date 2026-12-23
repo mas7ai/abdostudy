@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /qaimati_users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['tasks', 'archive', 'updatedAt'])
+        && request.resource.data.tasks is list
+        && request.resource.data.archive is list
+        && request.resource.data.updatedAt is string;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
